@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clairo Operations Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2563eb;
+    --blue-dark: #1e40af;
+    --blue-light: #eff6ff;
+    --blue-mid: #dbeafe;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --bg: #f8fafc;
+    --white: #ffffff;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    background: var(--blue-dark);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  .header-logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; color: #fff; }
+  .header-logo span { color: #93c5fd; }
+  .header-subtitle { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 400; }
+  .header-date { font-size: 13px; color: rgba(255,255,255,0.5); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+  /* MAIN */
+  .main { padding: 28px 32px; max-width: 1300px; margin: 0 auto; }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon { font-size: 18px; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+
+  /* STAT CARDS */
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .check-item:hover { background: var(--blue-light); border-color: #bfdbfe; }
+  .check-item.done { background: var(--green-light); border-color: #bbf7d0; }
+  .check-item.done .check-text { text-decoration: line-through; color: var(--muted); }
+  .check-box {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+  }
+  .check-item.done .check-box {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+    font-size: 12px;
+  }
+  .check-text { font-size: 14px; line-height: 1.5; }
+  .check-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .priority {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .priority.high { background: var(--red-light); color: var(--red); }
+  .priority.med { background: var(--amber-light); color: var(--amber); }
+  .priority.low { background: var(--blue-light); color: var(--blue); }
+
+  /* OUTREACH TABLE */
+  .outreach-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .outreach-table th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .outreach-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .outreach-table tr:last-child td { border-bottom: none; }
+  .outreach-table tr:hover td { background: var(--bg); }
+  .status-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .status-badge.new { background: var(--blue-light); color: var(--blue); }
+  .status-badge.contacted { background: var(--amber-light); color: var(--amber); }
+  .status-badge.replied { background: #f0fdf4; color: var(--green); }
+  .status-badge.booked { background: var(--green-light); color: var(--green); }
+  .status-badge.closed { background: var(--green); color: white; }
+  .status-badge.dead { background: var(--border); color: var(--muted); }
+
+  /* INPUTS */
+  input[type="text"], input[type="email"], select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+  select { cursor: pointer; }
+
+  .btn {
+    padding: 9px 18px;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--blue-dark); }
+  .btn.ghost {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn.ghost:hover { background: var(--border); }
+  .btn.danger { background: var(--red-light); color: var(--red); border: 1px solid #fecaca; }
+  .btn.danger:hover { background: #fecaca; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 16px; }
+  .form-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+
+  /* PIPELINE */
+  .pipeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .pipeline-col { background: var(--bg); border-radius: 12px; padding: 12px; min-height: 200px; }
+  .pipeline-col-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pipeline-count {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .pipeline-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .pipeline-card .name { font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .pipeline-card .detail { color: var(--muted); font-size: 11px; }
+
+  /* NOTES */
+  .note-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .note-box .note-date { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .note-box .note-text { font-size: 13px; line-height: 1.6; }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* PROGRESS BAR */
+  .progress-bar { height: 8px; background: var(--border); border-radius: 100px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; background: var(--blue); border-radius: 100px; transition: width 0.5s; }
+
+  /* WEEK PLAN */
+  .week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .day-col { background: var(--white); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .day-header { background: var(--blue-dark); color: white; padding: 10px 14px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .day-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .day-task {
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--text);
+    border-left: 3px solid var(--blue);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .day-task:hover { background: var(--blue-light); }
+  .day-task.done { border-left-color: var(--green); background: var(--green-light); text-decoration: line-through; color: var(--muted); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .main { padding: 16px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .pipeline { grid-template-columns: repeat(2,1fr); }
+    .week-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .tag { display: inline-block; background: var(--blue-light); color: var(--blue); font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 100px; margin-right: 4px; }
+  .empty-state { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; color: var(--text); margin-bottom: 20px; }
+  .inline-row { display: flex; gap: 10px; align-items: center; }
+  .ml-auto { margin-left: auto; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-logo">CLAI<span>R</span>O</div>
+    <div class="header-subtitle">Operations & Outreach Tracker</div>
+  </div>
+  <div class="header-date" id="currentDate"></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</div>
+  <div class="tab" onclick="switchTab('weekly')">📅 Weekly Plan</div>
+  <div class="tab" onclick="switchTab('outreach')">📨 Outreach Log</div>
+  <div class="tab" onclick="switchTab('pipeline')">🔥 Pipeline</div>
+  <div class="tab" onclick="switchTab('tasks')">✅ Task Checklist</div>
+  <div class="tab" onclick="switchTab('scripts')">💬 Scripts</div>
+  <div class="tab" onclick="switchTab('notes')">📝 Notes</div>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="section active" id="section-dashboard">
+    <div class="section-title">Mission Control</div>
+
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-outreach">0</div>
+        <div class="stat-label">Total Outreach Sent</div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-outreach" style="width:0%"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">Goal: 100 / week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-replies">0</div>
+        <div class="stat-label">Replies Received</div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-replies" style="width:0%;background:#10b981"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">Reply rate: <span id="reply-rate">0%</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-calls">0</div>
+        <div class="stat-label">Calls Booked</div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-calls" style="width:0%;background:#f59e0b"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">Goal: 3 / week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-clients">0</div>
+        <div class="stat-label">Active Clients</div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-clients" style="width:0%;background:#8b5cf6"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">Goal: 3 clients by Month 2</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span class="icon">🎯</span> Current Focus</div>
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">PRIMARY INDUSTRY</div>
+          <div style="font-size:16px;font-weight:700;color:var(--blue)">Med Spa / Aesthetics — Houston TX</div>
+        </div>
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">PRIMARY OUTREACH CHANNEL</div>
+          <div style="font-size:15px;font-weight:600">Instagram DM → Cold Email → Walk-In</div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">OFFER</div>
+          <div style="font-size:15px;font-weight:600">Free for first 30 days — no contracts — results first, pay after</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">⚡</span> Today's Non-Negotiables</div>
+        <div class="checklist" id="daily-checklist">
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div style="flex:1"><div class="check-text">Send 20 Instagram DMs to Houston med spas</div><div class="check-meta">Search: #houstonspa #houstonmedspa #houstonbotox</div></div>
+            <div class="priority high">HIGH</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div style="flex:1"><div class="check-text">Send 10 cold emails with Loom link</div><div class="check-meta">Use Hunter.io to find emails from Yelp listings</div></div>
+            <div class="priority high">HIGH</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div style="flex:1"><div class="check-text">Follow up with anyone who opened but didn't reply</div><div class="check-meta">Check email opens, reply to any DM responses</div></div>
+            <div class="priority high">HIGH</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div style="flex:1"><div class="check-text">Log all outreach in the Outreach Log tab</div><div class="check-meta">Track every contact — name, channel, status, date</div></div>
+            <div class="priority med">MED</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div style="flex:1"><div class="check-text">Check Google Reviews for "slow response" complaints</div><div class="check-meta">Google Maps → "med spa houston" → read 3-4 star reviews</div></div>
+            <div class="priority med">MED</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🗺</span> 30-Day Roadmap</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+        <div style="background:var(--blue-light);border:1px solid #bfdbfe;border-radius:10px;padding:16px">
+          <div style="font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Week 1</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px">Build the List</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5">Find 50 med spas in Houston. Get Instagram handles, emails, owner names. Start DMs.</div>
+        </div>
+        <div style="background:var(--amber-light);border:1px solid #fde68a;border-radius:10px;padding:16px">
+          <div style="font-size:11px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Week 2</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px">First Calls</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5">3-5 discovery calls booked. Show the live demo. Offer free trial. Close 1 client.</div>
+        </div>
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px">
+          <div style="font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Week 3</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px">First Client Live</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5">System set up. Client live. First leads scored. Results documented. Testimonial requested.</div>
+        </div>
+        <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:16px">
+          <div style="font-size:11px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Week 4</div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px">Convert to Paid</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5">Show results. Convert free client to paid. Close 2nd client. Update website with case study.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEKLY PLAN -->
+  <div class="section" id="section-weekly">
+    <div class="section-title">This Week's Battle Plan</div>
+    <div class="week-grid">
+      <div class="day-col">
+        <div class="day-header">Monday</div>
+        <div class="day-body" id="day-mon">
+          <div class="day-task" onclick="this.classList.toggle('done')">Research 10 new med spa targets on Instagram</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Send 20 Instagram DMs</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Send 10 cold emails</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Log all outreach</div>
+        </div>
+      </div>
+      <div class="day-col">
+        <div class="day-header">Tuesday</div>
+        <div class="day-body">
+          <div class="day-task" onclick="this.classList.toggle('done')">Follow up Day 1 DMs</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Send 20 new Instagram DMs</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Send 10 cold emails</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Walk-in visits (2-3 spas)</div>
+        </div>
+      </div>
+      <div class="day-col">
+        <div class="day-header">Wednesday</div>
+        <div class="day-body">
+          <div class="day-task" onclick="this.classList.toggle('done')">Send 20 Instagram DMs</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Email follow-up sequence Day 3</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Facebook group engagement</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Mine Google Reviews for pain signals</div>
+        </div>
+      </div>
+      <div class="day-col">
+        <div class="day-header">Thursday</div>
+        <div class="day-body">
+          <div class="day-task" onclick="this.classList.toggle('done')">Send 20 Instagram DMs</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Send 10 cold emails</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Walk-in visits (2-3 spas)</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Any calls booked → prep demo</div>
+        </div>
+      </div>
+      <div class="day-col">
+        <div class="day-header">Friday</div>
+        <div class="day-body">
+          <div class="day-task" onclick="this.classList.toggle('done')">Final email follow-ups (Day 9)</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Weekly review — what worked?</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Update dashboard stats</div>
+          <div class="day-task" onclick="this.classList.toggle('done')">Plan next week targets</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="card-title"><span class="icon">📊</span> Weekly Targets</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;text-align:center">
+        <div><div style="font-size:28px;font-family:'Bebas Neue';color:var(--blue)">100</div><div style="font-size:12px;color:var(--muted)">DMs Sent</div></div>
+        <div><div style="font-size:28px;font-family:'Bebas Neue';color:var(--blue)">50</div><div style="font-size:12px;color:var(--muted)">Emails Sent</div></div>
+        <div><div style="font-size:28px;font-family:'Bebas Neue';color:var(--amber)">5</div><div style="font-size:12px;color:var(--muted)">Walk-ins</div></div>
+        <div><div style="font-size:28px;font-family:'Bebas Neue';color:var(--green)">3</div><div style="font-size:12px;color:var(--muted)">Calls Booked</div></div>
+        <div><div style="font-size:28px;font-family:'Bebas Neue';color:#7c3aed)">1</div><div style="font-size:12px;color:var(--muted)">Client Closed</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTREACH LOG -->
+  <div class="section" id="section-outreach">
+    <div class="section-title">Outreach Log</div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">➕</span> Add New Contact</div>
+      <div class="form-row">
+        <div>
+          <div class="form-label">Business Name</div>
+          <input type="text" id="o-biz" placeholder="Houston Glow Med Spa">
+        </div>
+        <div>
+          <div class="form-label">Owner Name</div>
+          <input type="text" id="o-name" placeholder="Sarah Johnson">
+        </div>
+        <div>
+          <div class="form-label">Channel</div>
+          <select id="o-channel">
+            <option>Instagram DM</option>
+            <option>Cold Email</option>
+            <option>Walk-In</option>
+            <option>Facebook</option>
+            <option>Referral</option>
+          </select>
+        </div>
+        <div>
+          <div class="form-label">Status</div>
+          <select id="o-status">
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="replied">Replied</option>
+            <option value="booked">Booked</option>
+            <option value="closed">Closed</option>
+            <option value="dead">Dead</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <div class="form-label">Contact (Instagram/Email)</div>
+          <input type="text" id="o-contact" placeholder="@houstonglow or email@spa.com">
+        </div>
+        <div>
+          <div class="form-label">Industry</div>
+          <select id="o-industry">
+            <option>Med Spa</option>
+            <option>Real Estate</option>
+            <option>HVAC</option>
+            <option>Law Firm</option>
+            <option>Dental</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <div class="form-label">Notes</div>
+          <input type="text" id="o-notes" placeholder="Owner responded, interested in demo">
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button class="btn" onclick="addOutreach()" style="width:100%">Add Contact</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div class="card-title" style="margin:0"><span class="icon">📋</span> All Contacts</div>
+        <div class="ml-auto" style="display:flex;gap:8px">
+          <select id="filter-status" onchange="filterOutreach()" style="width:140px;font-size:12px;padding:6px 10px">
+            <option value="">All Status</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="replied">Replied</option>
+            <option value="booked">Booked</option>
+            <option value="closed">Closed</option>
+            <option value="dead">Dead</option>
+          </select>
+          <select id="filter-industry" onchange="filterOutreach()" style="width:130px;font-size:12px;padding:6px 10px">
+            <option value="">All Industries</option>
+            <option value="Med Spa">Med Spa</option>
+            <option value="Real Estate">Real Estate</option>
+            <option value="HVAC">HVAC</option>
+          </select>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="outreach-table">
+          <thead>
+            <tr>
+              <th>Business</th>
+              <th>Owner</th>
+              <th>Industry</th>
+              <th>Channel</th>
+              <th>Contact</th>
+              <th>Status</th>
+              <th>Notes</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="outreach-tbody">
+            <tr><td colspan="9" class="empty-state">No contacts yet. Add your first one above ↑</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="section" id="section-pipeline">
+    <div class="section-title">Sales Pipeline</div>
+    <div class="pipeline" id="pipeline-board">
+      <div class="pipeline-col">
+        <div class="pipeline-col-title">New <div class="pipeline-count" id="count-new">0</div></div>
+        <div id="pipe-new"></div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-col-title">Contacted <div class="pipeline-count" id="count-contacted">0</div></div>
+        <div id="pipe-contacted"></div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-col-title">Replied <div class="pipeline-count" id="count-replied">0</div></div>
+        <div id="pipe-replied"></div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-col-title">Call Booked <div class="pipeline-count" id="count-booked">0</div></div>
+        <div id="pipe-booked"></div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-col-title">Client 🎉 <div class="pipeline-count" id="count-closed">0</div></div>
+        <div id="pipe-closed"></div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-col-title">Dead <div class="pipeline-count" id="count-dead">0</div></div>
+        <div id="pipe-dead"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASKS -->
+  <div class="section" id="section-tasks">
+    <div class="section-title">Master Checklist</div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="icon">🚀</span> Launch Checklist</div>
+          <div class="checklist">
+            <div class="check-item done" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Claude API key set up</div></div>
+              <div class="priority low">DONE</div>
+            </div>
+            <div class="check-item done" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Lead scoring system built (server.js)</div></div>
+              <div class="priority low">DONE</div>
+            </div>
+            <div class="check-item done" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Airtable CRM connected</div></div>
+              <div class="priority low">DONE</div>
+            </div>
+            <div class="check-item done" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Vercel deployment live</div></div>
+              <div class="priority low">DONE</div>
+            </div>
+            <div class="check-item done" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Clairo website live</div></div>
+              <div class="priority low">DONE</div>
+            </div>
+            <div class="check-item done" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Calendly booking link set up</div></div>
+              <div class="priority low">DONE</div>
+            </div>
+            <div class="check-item done" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Loom demo video recorded</div></div>
+              <div class="priority low">DONE</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Twilio A2P registration approved</div><div class="check-meta">Pending carrier approval</div></div>
+              <div class="priority med">PENDING</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Update website to include med spa industry</div><div class="check-meta">Change hero + Who We Serve section</div></div>
+              <div class="priority high">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">New Loom demo tailored for med spa</div><div class="check-meta">Reference consultation inquiries not house leads</div></div>
+              <div class="priority high">TODO</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon">🎯</span> Outreach Setup</div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Create Hunter.io free account</div><div class="check-meta">hunter.io — 25 free email searches/month</div></div>
+              <div class="priority high">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Build list of 50 Houston med spas</div><div class="check-meta">Instagram search + Google Maps + Yelp</div></div>
+              <div class="priority high">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Join 3 Houston business Facebook groups</div><div class="check-meta">Don't pitch yet — just join and engage</div></div>
+              <div class="priority med">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Update LinkedIn headline for med spa angle</div><div class="check-meta">"AI Automation for Med Spas & Local Businesses"</div></div>
+              <div class="priority med">TODO</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="icon">💰</span> Revenue Milestones</div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">First discovery call booked</div></div>
+              <div class="priority high">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">First free client signed</div><div class="check-meta">System live on their business — 30 day trial</div></div>
+              <div class="priority high">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">First result documented</div><div class="check-meta">Screenshot of lead scored, SMS fired, CRM updated</div></div>
+              <div class="priority high">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">First testimonial collected</div><div class="check-meta">Video or written — post on website immediately</div></div>
+              <div class="priority high">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">First paying client — $600+/mo</div></div>
+              <div class="priority high">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">$1,000 MRR</div></div>
+              <div class="priority med">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">$3,000 MRR</div></div>
+              <div class="priority med">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">$8,000 MRR — 8 clients</div></div>
+              <div class="priority low">GOAL</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon">🔧</span> Technical Remaining</div>
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Adapt lead form for med spa inquiries</div><div class="check-meta">Change fields: treatment interest, budget, appointment date</div></div>
+              <div class="priority high">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Update Claude scoring prompt for med spa</div><div class="check-meta">Different signals than real estate — treatment type, urgency</div></div>
+              <div class="priority high">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Daily digest email (8am summary)</div><div class="check-meta">Sends broker/owner daily lead summary via email</div></div>
+              <div class="priority med">TODO</div>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this)">
+              <div class="check-box">✓</div>
+              <div style="flex:1"><div class="check-text">Multi-agent SMS routing</div><div class="check-meta">Round robin — so multiple staff get alerts</div></div>
+              <div class="priority low">TODO</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <div class="section" id="section-scripts">
+    <div class="section-title">Outreach Scripts</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span class="icon">📱</span> Instagram DM — First Touch</div>
+        <div style="background:var(--bg);border-radius:10px;padding:16px;font-size:13px;line-height:1.8;border:1px solid var(--border);font-family:monospace;white-space:pre-wrap">Hey [name] — love what you're doing with [specific thing about their page/treatments].
+
+Quick question — when someone DMs you asking about pricing or a consultation, how are you currently handling those?
+
+I built something that might save you a few hours a week. Happy to show you in 5 minutes if you're curious.</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:10px">💡 Be specific about their page — mention a treatment, a post, or their aesthetic. Never copy-paste with no personalization.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📧</span> Cold Email — Day 1</div>
+        <div style="background:var(--bg);border-radius:10px;padding:16px;font-size:13px;line-height:1.8;border:1px solid var(--border);font-family:monospace;white-space:pre-wrap">Subject: Quick question about your consultation follow-up
+
+Hi [Name],
+
+Found [Business Name] on Instagram — really impressive work.
+
+Quick question: when someone fills out your contact form or DMs asking about a treatment, how quickly does your team follow up?
+
+I ask because I built a system for med spas that scores and responds to new consultation inquiries automatically — so you never lose a client to slow follow-up.
+
+Worth a 10-minute look? Here's a quick demo: [Loom link]
+
+— Muhammad
+Clairo</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📧</span> Cold Email — Day 4 Follow-Up</div>
+        <div style="background:var(--bg);border-radius:10px;padding:16px;font-size:13px;line-height:1.8;border:1px solid var(--border);font-family:monospace;white-space:pre-wrap">Subject: Re: Quick question about your consultation follow-up
+
+Just bumping this up — wanted to make sure it didn't get buried.
+
+The system takes about a week to set up and the first 30 days are completely free. No contracts, no commitment.
+
+Worth a quick chat?
+
+— Muhammad</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📧</span> Cold Email — Day 9 Final</div>
+        <div style="background:var(--bg);border-radius:10px;padding:16px;font-size:13px;line-height:1.8;border:1px solid var(--border);font-family:monospace;white-space:pre-wrap">Subject: Last one from me
+
+Not going to keep bugging you — just wanted to leave this here.
+
+If you're ever losing consultations because inquiries are falling through the cracks, this is what I built to fix that: [Loom link]
+
+Feel free to reach out whenever.
+
+— Muhammad, Clairo</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🚶</span> Walk-In Script</div>
+        <div style="background:var(--bg);border-radius:10px;padding:16px;font-size:13px;line-height:1.8;border:1px solid var(--border);font-family:monospace;white-space:pre-wrap">"Hi — I'm Muhammad, I run an AI automation company called Clairo here in Houston.
+
+I built a system that helps med spas follow up with consultation inquiries automatically — so when someone DMs you or fills out your form, they get a response within 60 seconds and you get an alert on your phone.
+
+Takes about a week to set up and the first month is free. Do you have 5 minutes to see a quick demo on my phone?"
+
+[Show Loom video]
+
+"If this looks useful, I can have it running for you by next week at no cost."</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:10px">💡 Go Tuesday or Wednesday 11am-2pm. Dress sharp. Ask for the owner by name if you know it.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📞</span> Discovery Call Framework</div>
+        <div style="background:var(--bg);border-radius:10px;padding:16px;font-size:13px;line-height:1.8;border:1px solid var(--border);font-family:monospace;white-space:pre-wrap">Q1: "Walk me through what happens when someone DMs you about a treatment or fills out your contact form."
+
+Q2: "How quickly does your team usually follow up?"
+
+Q3: "What happens to inquiries that come in after hours or on weekends?"
+
+Q4: "If you could fix one thing about how you handle new inquiries, what would it be?"
+
+[Show demo]
+
+CLOSE: "I can have this running for your business in about a week. First 30 days are completely free — no contracts. If it works, we talk about a monthly plan. If not, walk away no questions asked. Want to get started?"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="section" id="section-notes">
+    <div class="section-title">Notes & Learnings</div>
+    <div class="card">
+      <div class="card-title"><span class="icon">✍️</span> Add a Note</div>
+      <textarea id="note-input" placeholder="Write what's working, what's not, ideas, feedback from calls..." style="width:100%;margin-bottom:12px"></textarea>
+      <button class="btn" onclick="addNote()">Save Note</button>
+    </div>
+    <div id="notes-list">
+      <div class="note-box">
+        <div class="note-date">May 12, 2026 — Playbook Start</div>
+        <div class="note-text"><strong>Key insight from 160 real estate calls:</strong> Market is too saturated with established AI tools. Pivoting to med spa / aesthetics in Houston. Same pain (missed inquiries), zero competition, owner makes decisions fast. New outreach: Instagram DM → cold email → walk-in. Goal: first client in 2 weeks.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Tab switching
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('section-' + tab).classList.add('active');
+}
+
+// Date
+document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+// Toggle check items
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  el.querySelector('.check-box').textContent = el.classList.contains('done') ? '✓' : '✓';
+  saveData();
+  updateStats();
+}
+
+// Outreach data
+let outreachData = JSON.parse(localStorage.getItem('clairo-outreach') || '[]');
+let notesData = JSON.parse(localStorage.getItem('clairo-notes') || '[]');
+
+function addOutreach() {
+  const biz = document.getElementById('o-biz').value.trim();
+  if (!biz) { alert('Business name required'); return; }
+  const entry = {
+    id: Date.now(),
+    biz,
+    name: document.getElementById('o-name').value.trim(),
+    channel: document.getElementById('o-channel').value,
+    status: document.getElementById('o-status').value,
+    contact: document.getElementById('o-contact').value.trim(),
+    industry: document.getElementById('o-industry').value,
+    notes: document.getElementById('o-notes').value.trim(),
+    date: new Date().toLocaleDateString()
+  };
+  outreachData.unshift(entry);
+  saveData();
+  renderOutreach();
+  renderPipeline();
+  updateStats();
+  ['o-biz','o-name','o-contact','o-notes'].forEach(id => document.getElementById(id).value = '');
+}
+
+function deleteOutreach(id) {
+  outreachData = outreachData.filter(e => e.id !== id);
+  saveData();
+  renderOutreach();
+  renderPipeline();
+  updateStats();
+}
+
+function renderOutreach() {
+  const statusFilter = document.getElementById('filter-status').value;
+  const industryFilter = document.getElementById('filter-industry').value;
+  const tbody = document.getElementById('outreach-tbody');
+  const filtered = outreachData.filter(e =>
+    (!statusFilter || e.status === statusFilter) &&
+    (!industryFilter || e.industry === industryFilter)
+  );
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No contacts match this filter</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(e => `
+    <tr>
+      <td><strong>${e.biz}</strong></td>
+      <td>${e.name || '—'}</td>
+      <td><span class="tag">${e.industry}</span></td>
+      <td>${e.channel}</td>
+      <td style="font-size:12px;color:var(--muted)">${e.contact || '—'}</td>
+      <td><span class="status-badge ${e.status}">${e.status}</span></td>
+      <td style="font-size:12px;color:var(--muted);max-width:180px">${e.notes || '—'}</td>
+      <td style="font-size:12px;color:var(--muted)">${e.date}</td>
+      <td><button class="btn danger" onclick="deleteOutreach(${e.id})" style="padding:5px 10px;font-size:11px">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function filterOutreach() { renderOutreach(); }
+
+function renderPipeline() {
+  const stages = ['new','contacted','replied','booked','closed','dead'];
+  stages.forEach(stage => {
+    const items = outreachData.filter(e => e.status === stage);
+    document.getElementById('count-' + stage).textContent = items.length;
+    document.getElementById('pipe-' + stage).innerHTML = items.length === 0
+      ? '<div style="font-size:12px;color:var(--muted);padding:8px;text-align:center">Empty</div>'
+      : items.map(e => `<div class="pipeline-card"><div class="name">${e.biz}</div><div class="detail">${e.channel} · ${e.industry}</div></div>`).join('');
+  });
+}
+
+function updateStats() {
+  const total = outreachData.length;
+  const replies = outreachData.filter(e => ['replied','booked','closed'].includes(e.status)).length;
+  const calls = outreachData.filter(e => ['booked','closed'].includes(e.status)).length;
+  const clients = outreachData.filter(e => e.status === 'closed').length;
+
+  document.getElementById('stat-outreach').textContent = total;
+  document.getElementById('stat-replies').textContent = replies;
+  document.getElementById('stat-calls').textContent = calls;
+  document.getElementById('stat-clients').textContent = clients;
+  document.getElementById('reply-rate').textContent = total > 0 ? Math.round(replies/total*100) + '%' : '0%';
+
+  document.getElementById('prog-outreach').style.width = Math.min(total/100*100, 100) + '%';
+  document.getElementById('prog-replies').style.width = total > 0 ? Math.min(replies/total*100, 100) + '%' : '0%';
+  document.getElementById('prog-calls').style.width = Math.min(calls/3*100, 100) + '%';
+  document.getElementById('prog-clients').style.width = Math.min(clients/3*100, 100) + '%';
+}
+
+function addNote() {
+  const text = document.getElementById('note-input').value.trim();
+  if (!text) return;
+  const note = { id: Date.now(), text, date: new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }) };
+  notesData.unshift(note);
+  saveData();
+  renderNotes();
+  document.getElementById('note-input').value = '';
+}
+
+function renderNotes() {
+  const list = document.getElementById('notes-list');
+  const existing = list.innerHTML;
+  if (notesData.length > 0) {
+    list.innerHTML = notesData.map(n => `
+      <div class="note-box">
+        <div class="note-date">${n.date}</div>
+        <div class="note-text">${n.text}</div>
+      </div>
+    `).join('') + '<div class="note-box"><div class="note-date">May 12, 2026 — Playbook Start</div><div class="note-text"><strong>Key insight from 160 real estate calls:</strong> Market is too saturated. Pivoting to med spa / aesthetics in Houston. Same pain (missed inquiries), zero competition. New outreach: Instagram DM → cold email → walk-in. Goal: first client in 2 weeks.</div></div>';
+  }
+}
+
+function saveData() {
+  localStorage.setItem('clairo-outreach', JSON.stringify(outreachData));
+  localStorage.setItem('clairo-notes', JSON.stringify(notesData));
+}
+
+// Init
+renderOutreach();
+renderPipeline();
+updateStats();
+renderNotes();
+</script>
+</body>
+</html>
